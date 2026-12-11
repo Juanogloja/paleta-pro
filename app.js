@@ -28,27 +28,27 @@ async function copy(value, title) {
     let copied = false;
     try { copied = document.execCommand('copy'); } catch {}
     t.remove();
-    if (!copied) { byId('copy-status').textContent = 'Copia manual: ' + value; return; }
+    if (!copied) { byId('copy-status').textContent = 'Copy this manually: ' + value; return; }
   }
-  byId('copy-status').textContent = title + ' en el portapapeles.';
+  byId('copy-status').textContent = title + ' copied to the clipboard.';
 }
 function render() {
   const {fg,bg} = state;
   const preview = byId('preview');
   preview.style.color = fg; preview.style.backgroundColor = bg;
   const score = ratio(fg,bg);
-  byId('ratio').textContent = score.toLocaleString('es',{minimumFractionDigits:2, maximumFractionDigits:2}) + ':1';
-  const criteria = [['AA · texto normal',4.5],['AA · texto grande',3],['AAA · texto normal',7],['AAA · texto grande',4.5]];
+  byId('ratio').textContent = score.toLocaleString('en',{minimumFractionDigits:2, maximumFractionDigits:2}) + ':1';
+  const criteria = [['AA · body text',4.5],['AA · large text',3],['AAA · body text',7],['AAA · large text',4.5]];
   byId('metrics').replaceChildren(...criteria.map(([label, threshold]) => {
     const li = document.createElement('li');
     const pass = score >= threshold;
     li.dataset.pass = String(pass);
-    li.textContent = label + ': ' + (pass ? 'cumple' : 'no cumple');
+    li.textContent = label + ': ' + (pass ? 'Pass' : 'Fail');
     return li;
   }));
   swatches = [
-    ['Claro',mix(fg,'#FFFFFF',.77)],['Suave',mix(fg,'#FFFFFF',.42)],['Base',fg],
-    ['Intenso',mix(fg,'#000000',.27)],['Profundo',mix(fg,'#000000',.55)]
+    ['Light',mix(fg,'#FFFFFF',.77)],['Soft',mix(fg,'#FFFFFF',.42)],['Base',fg],
+    ['Rich',mix(fg,'#000000',.27)],['Deep',mix(fg,'#000000',.55)]
   ];
   byId('swatches').replaceChildren(...swatches.map(([name,value]) => {
     const button = document.createElement('button'); button.type = 'button';
@@ -56,7 +56,7 @@ function render() {
     button.style.color = ratio(value,'#000000') >= ratio(value,'#FFFFFF') ? '#000000' : '#FFFFFF';
     const label = document.createElement('strong'); label.textContent = name;
     const code = document.createElement('code'); code.textContent = value;
-    button.setAttribute('aria-label','Copiar '+ name + ' ' + value);
+    button.setAttribute('aria-label','Copy '+ name + ' ' + value);
     button.append(label,code);
     button.addEventListener('click',() => copy(value,value));
     return button;
@@ -67,7 +67,7 @@ for (const key of ['fg','bg']) {
   input.addEventListener('input', () => {
     const value = fix(input.value);
     input.setAttribute('aria-invalid', String(!value));
-    if (!value) { byId('input-status').textContent = 'Escribe un HEX válido para actualizar el contraste.'; return; }
+    if (!value) { byId('input-status').textContent = 'Enter a valid hex code to update the contrast.'; return; }
     state[key] = value;
     byId(key+'-color').value = value.toLowerCase();
     byId('input-status').textContent = '';
@@ -83,5 +83,5 @@ for (const key of ['fg','bg']) {
 byId('swap').addEventListener('click',() => {
   [state.fg,state.bg] = [state.bg,state.fg]; sync('fg'); sync('bg'); byId('input-status').textContent = ''; render();
 });
-byId('copy-palette').addEventListener('click',() => copy(swatches.map(entry => entry[1]).join(', '),'Paleta copiada'));
+byId('copy-palette').addEventListener('click',() => copy(swatches.map(entry => entry[1]).join(', '),'Palette'));
 render();

@@ -1,17 +1,11 @@
-# Paleta Pro
+# Palette Lab
 
-Compara el contraste de dos colores y prepara tonos listos para copiar.
+Enter foreground and background colors to test contrast and copy a palette.
 
-[Probar la demo](https://juano-labs.juano-xd-gl.chatgpt.site/apps/paleta-pro/index.html) · [Ver Juano Labs](https://juano-labs.juano-xd-gl.chatgpt.site/)
+[Try the live demo](https://juano-labs.juano-xd-gl.chatgpt.site/apps/paleta-pro/) · [Juano Labs](https://juano-labs.juano-xd-gl.chatgpt.site/)
 
-## Cómo usarlo
+## Run it locally
 
-Escoge los colores del texto y el fondo, o introduce sus códigos HEX. Revisa el contraste y pulsa un tono o **Copiar paleta completa**.
+From this folder, run `python3 -m http.server 8080` and open http://localhost:8080/. No package install or API key is needed.
 
-## Cómo ejecutarlo
-
-Sirve esta carpeta con cualquier servidor de archivos estáticos y abre index.html. Por ejemplo, ejecuta python -m http.server 8000 desde esta carpeta y abre http://localhost:8000. No hay paso de compilación ni dependencias externas. Si activas GitHub Pages, selecciona la rama principal y la carpeta raíz (/).
-
-## Juano Labs
-
-[Instagram · @diegx_xd_gl](https://www.instagram.com/diegx_xd_gl/)
+Made something cool? Tag **[@diegx_xd_gl](https://www.instagram.com/diegx_xd_gl/)** on Instagram.
