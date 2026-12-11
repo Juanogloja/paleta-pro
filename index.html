@@ -1,12 +1,88 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Palette Lab · Juano Labs</title><meta name="description" content="Explore colors and test text contrast right in your browser."><link rel="stylesheet" href="./app.css"><style>
-.palette-controls{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.color-control{display:grid;grid-template-columns:3rem 1fr;gap:.65rem}.color-control input[type=color]{inline-size:100%;block-size:100%;min-block-size:2.75rem;padding:.2rem;cursor:pointer}.palette-swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.65rem}.palette-swatch{min-height:6.2rem;display:grid;align-content:end;gap:.2rem;text-align:left;padding:.7rem;border:1px solid #6a6a7850;border-radius:.9rem;cursor:pointer;font:inherit}.palette-swatch code{color:inherit;font-size:.83rem}.contrast-preview{padding:1.25rem;border-radius:.9rem;border:1px solid #71718160;margin:1rem 0}.contrast-preview p{margin:.2rem 0}.contrast-preview strong{font-size:1.5rem}.palette-metrics{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;list-style:none}.palette-metrics li{padding:.35rem .65rem;border-radius:1rem;border:1px solid #83839a66;font-size:.9rem}.palette-metrics li[data-pass=true]{border-color:#35a484}.palette-metrics li[data-pass=false]{border-color:#d76b7c}@media(max-width:530px){.palette-controls{grid-template-columns:1fr}}
-</style><script defer src="app.js"></script></head><body><main class="shell">
-<div class="top"><a href="https://juano-labs.juano-xd-gl.chatgpt.site/">← Juano Labs</a><a href="https://www.instagram.com/diegx_xd_gl/" target="_blank" rel="noopener noreferrer">Follow @diegx_xd_gl ↗</a></div>
-<header><p class="eyebrow">DESIGN</p><h1>Palette Lab</h1><p>Pair two colors, check their contrast, and build a five-tone palette.</p></header>
-<section class="panel" aria-labelledby="setup-title"><h2 id="setup-title">Your colors</h2><div class="palette-controls">
-<div class="field"><label for="fg-hex">Text</label><div class="color-control"><input id="fg-color" type="color" value="#4c1d95" aria-label="Text color picker"><input id="fg-hex" value="#4C1D95" aria-describedby="hex-help" spellcheck="false" maxlength="7" autocomplete="off"></div></div>
-<div class="field"><label for="bg-hex">Background</label><div class="color-control"><input id="bg-color" type="color" value="#fff7e0" aria-label="Background color picker"><input id="bg-hex" value="#FFF7E0" aria-describedby="hex-help" spellcheck="false" maxlength="7" autocomplete="off"></div></div>
-</div><p id="hex-help">Enter a 3- or 6-digit hex code. For example, #4C1D95.</p><div class="actions"><button type="button" id="swap">Swap text and background</button></div><p role="status" id="input-status"></p></section>
-<section class="panel" aria-labelledby="contrast-title"><h2 id="contrast-title">Contrast <output id="ratio"></output></h2><div class="contrast-preview" id="preview"><p><strong>Your headline looks like this</strong></p><p>And this is how your body text reads.</p></div><ul class="palette-metrics" id="metrics" aria-live="polite"></ul></section>
-<section class="panel result" aria-labelledby="palette-title"><h2 id="palette-title">Palette from your text color</h2><p>Select a swatch to copy its hex code.</p><div class="palette-swatches" id="swatches"></div><div class="actions"><button type="button" id="copy-palette">Copy palette</button></div><p role="status" id="copy-status"></p></section>
-</main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paleta Pro · Generador de paletas de colores con contraste · Juano Labs</title>
+<meta name="description" content="Genera paletas de colores con la barra espaciadora, bloquea tus favoritos, revisa el contraste WCAG y exporta a CSS o Tailwind. Gratis.">
+<meta property="og:title" content="Paleta Pro 🎨 · Paletas bonitas y accesibles">
+<meta property="og:description" content="Barra espaciadora = paleta nueva. Contraste WCAG, CSS y Tailwind.">
+<meta property="og:image" content="https://juanogloja.github.io/paleta-pro/assets/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#09080f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+<link rel="stylesheet" href="assets/jl.css">
+<style>
+.pal{display:grid;grid-template-columns:repeat(5,1fr);height:min(56vh,460px);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+@media (max-width:700px){.pal{grid-template-columns:1fr;height:auto}.sw{min-height:92px;flex-direction:row!important;justify-content:space-between!important}}
+.sw{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.4rem;padding:1rem .5rem;transition:background .5s}
+.sw .hex{font:900 clamp(1rem,1.9vw,1.45rem) var(--mono);letter-spacing:-.02em;background:none;border:0;cursor:pointer;padding:.3rem .5rem;border-radius:8px}
+.sw .hex:hover{background:rgba(127,127,127,.2)}
+.sw .name{font-size:.75rem;font-weight:700;opacity:.75}
+.sw .tools{display:flex;gap:.25rem;opacity:.0;transition:.2s}
+.sw:hover .tools,.sw:focus-within .tools,.sw.locked .tools{opacity:1}
+@media (hover:none){.sw .tools{opacity:1}}
+.sw .tools button,.sw .tools label{width:38px;height:38px;border-radius:10px;border:0;background:rgba(127,127,127,.22);cursor:pointer;display:grid;place-items:center;font-size:1rem;color:inherit}
+.sw input[type=color]{position:absolute;opacity:0;width:1px;height:1px}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin:1rem 0}
+.kbd{font:700 .8rem var(--mono);padding:.2rem .5rem;border:1px solid var(--line2);border-radius:7px}
+.cpreview{border-radius:18px;padding:1.4rem;transition:.3s}
+.cpreview h3{margin:0 0 .3rem;font-size:1.6rem;letter-spacing:-.03em}
+.ratio{font:900 2.4rem var(--mono)}
+.badges{display:flex;gap:.4rem;flex-wrap:wrap}
+.badge{font:800 .75rem var(--mono);padding:.3rem .55rem;border-radius:8px}
+.badge.y{background:rgba(62,240,161,.18);color:var(--ok)}.badge.n{background:rgba(255,93,115,.16);color:var(--bad)}
+.minis{display:flex;gap:.35rem}
+.minis button{width:34px;height:34px;border-radius:9px;border:2px solid transparent;cursor:pointer}
+.minis button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #000}
+pre.code{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:14px;padding:1rem;overflow:auto;font-size:.85rem;margin:0}
+.saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+.saved button{display:flex;height:40px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;cursor:pointer}
+.saved button i{flex:1}
+</style>
+<script defer src="assets/jl.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body data-repo="paleta-pro">
+<main class="wrap">
+  <section class="hero">
+    <span class="kicker"><i></i> Pulsa <b style="color:var(--text)">espacio</b> y ya</span>
+    <h1>Paletas que <span class="g">se ven pro</span>.</h1>
+    <p class="lead">Genera, bloquea lo que te gusta, revisa que se lea bien y llévatela a tu diseño, web o feed.</p>
+  </section>
+
+  <div class="bar">
+    <div class="chips" id="modos"></div>
+    <div class="row">
+      <button class="btn p" id="generar" type="button">🎲 Generar <span class="kbd">espacio</span></button>
+      <button class="btn sm ghost" id="deshacer" type="button" aria-label="Deshacer">↶</button>
+    </div>
+  </div>
+  <section class="pal" id="paleta" aria-label="Paleta actual"></section>
+
+  <div class="grid2" style="margin-top:1.2rem">
+    <section class="card stack" aria-labelledby="ct">
+      <h2 class="t" id="ct">Contraste (WCAG)</h2>
+      <div class="row between"><span class="l" style="margin:0">Texto</span><div class="minis" id="mTexto"></div></div>
+      <div class="row between"><span class="l" style="margin:0">Fondo</span><div class="minis" id="mFondo"></div></div>
+      <div class="cpreview" id="cprev"><h3>Hola, se lee bien</h3><p style="margin:0">Así se vería un párrafo con esta combinación de colores en tu diseño.</p></div>
+      <div class="row between"><span class="ratio" id="ratio">—</span><div class="badges" id="badges"></div></div>
+    </section>
+    <section class="card stack" aria-labelledby="ex">
+      <h2 class="t" id="ex">Exportar</h2>
+      <div class="chips" id="formatos">
+        <button class="chip" type="button" data-f="css" aria-pressed="true">CSS</button>
+        <button class="chip" type="button" data-f="tw" aria-pressed="false">Tailwind</button>
+        <button class="chip" type="button" data-f="json" aria-pressed="false">JSON</button>
+      </div>
+      <pre class="code" id="codigo"></pre>
+      <div class="row">
+        <button class="btn" id="copiarCodigo" type="button">📋 Copiar código</button>
+        <button class="btn" id="enlace" type="button">🔗 Copiar enlace</button>
+        <button class="btn" id="guardar" type="button">⭐ Guardar</button>
+        <button class="btn p" id="historia" type="button">📲 Historia</button>
+      </div>
+      <div id="savedBox" hidden><span class="l">Guardadas</span><div class="saved" id="saved"></div></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
