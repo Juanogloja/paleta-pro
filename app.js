@@ -84,4 +84,17 @@ byId('swap').addEventListener('click',() => {
   [state.fg,state.bg] = [state.bg,state.fg]; sync('fg'); sync('bg'); byId('input-status').textContent = ''; render();
 });
 byId('copy-palette').addEventListener('click',() => copy(swatches.map(entry => entry[1]).join(', '),'Palette'));
+const readable = document.createElement('button');
+readable.type = 'button';
+readable.id = 'readable-text';
+readable.textContent = 'Use best black or white text';
+byId('swap').after(readable);
+readable.addEventListener('click', () => {
+  const dark = ratio('#000000',state.bg);
+  const light = ratio('#FFFFFF',state.bg);
+  state.fg = dark >= light ? '#000000' : '#FFFFFF';
+  sync('fg');
+  render();
+  byId('input-status').textContent = (dark >= light ? 'Black' : 'White') + ' text gives the stronger contrast on this background.';
+});
 render();
